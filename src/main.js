@@ -2177,10 +2177,20 @@ function bindIpcListeners() {
     refreshFolderTree();
   });
 
-  api.onOpenExternalTarget((target) => {
+  api.onOpenExternalTarget(async (target) => {
     if (!target) return;
-    if (target.type === 'file') openFile(target.path);
-    else if (target.type === 'folder') openFolder(target.path, true);
+    if (target.type === 'file') {
+      const targetDir = target.path.replace(/[\\/][^\\/]+$/, '');
+      const inCurrentFolder =
+        state.folderPath &&
+        target.path.toLowerCase().startsWith(state.folderPath.toLowerCase() + '\\');
+      if (targetDir && !inCurrentFolder) {
+        await openFolder(targetDir, false);
+      }
+      await openFile(target.path);
+    } else if (target.type === 'folder') {
+      await openFolder(target.path, true);
+    }
   });
 }
 

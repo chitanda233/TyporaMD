@@ -30,4 +30,7 @@ npm start
 
 # 打包 Windows 免安装独立可执行程序 (输出至 dist/win-unpacked/TyporaMD.exe)
 npm run pack:dir
+
+# 将 .md / .markdown / .mdown / .mkd 关联至 TyporaMD
+pwsh -ExecutionPolicy Bypass -File ./scripts/register-file-assoc.ps1
 ```

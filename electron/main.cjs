@@ -152,12 +152,14 @@ function ensureSamplesFolder() {
   }
 }
 
-function extractStartupTarget(argv) {
+function extractStartupTarget(argv, baseCwd = process.cwd()) {
   const args = app.isPackaged ? argv.slice(1) : argv.slice(2);
   for (const arg of args) {
     if (!arg || arg.startsWith('-')) continue;
     try {
-      const resolved = path.resolve(arg);
+      const resolved = path.isAbsolute(arg)
+        ? path.normalize(arg)
+        : path.resolve(baseCwd || process.cwd(), arg);
       if (fs.existsSync(resolved)) {
         const stat = fs.statSync(resolved);
         if (stat.isDirectory()) {
@@ -179,11 +181,11 @@ const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
 } else {
-  app.on('second-instance', (_event, commandLine) => {
+  app.on('second-instance', (_event, commandLine, workingDirectory) => {
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
-      const target = extractStartupTarget(commandLine);
+      const target = extractStartupTarget(commandLine, workingDirectory);
       if (target) {
         mainWindow.webContents.send('app:open-external-target', target);
       }
