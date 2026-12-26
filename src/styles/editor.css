@@ -1,0 +1,557 @@
+/* ==========================================================================
+   TyporaMD 所见即所得阅读器与编辑器排版核心样式
+   ========================================================================== */
+
+@import 'katex/dist/katex.min.css';
+
+.wysiwyg-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  user-select: text;
+}
+
+.wysiwyg-mount {
+  max-width: var(--editor-max-width, 860px);
+  margin: 0 auto;
+  padding: 40px 54px 160px;
+}
+
+.source-mount {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  user-select: text;
+}
+
+/* ProseMirror 主体排版 */
+.typora-wysiwyg-prosemirror {
+  outline: none;
+  font-family: var(--font-body);
+  font-size: var(--editor-font-size, 16px);
+  line-height: var(--editor-line-height, 1.72);
+  color: var(--text-color);
+  word-wrap: break-word;
+}
+
+.typora-wysiwyg-prosemirror ::selection {
+  background: var(--selection-bg);
+}
+
+/* 占位提示 */
+.typora-wysiwyg-prosemirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-muted);
+  pointer-events: none;
+  height: 0;
+}
+
+/* 各级标题 */
+.typora-wysiwyg-prosemirror h1,
+.typora-wysiwyg-prosemirror h2,
+.typora-wysiwyg-prosemirror h3,
+.typora-wysiwyg-prosemirror h4,
+.typora-wysiwyg-prosemirror h5,
+.typora-wysiwyg-prosemirror h6 {
+  font-family: var(--font-heading);
+  color: var(--heading-color);
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.5em;
+  margin-bottom: 0.65em;
+}
+
+.typora-wysiwyg-prosemirror h1:first-child {
+  margin-top: 0.2em;
+}
+
+.typora-wysiwyg-prosemirror h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: var(--h1-border-bottom);
+}
+
+.typora-wysiwyg-prosemirror h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.25em;
+  border-bottom: var(--h2-border-bottom);
+}
+
+.typora-wysiwyg-prosemirror h3 { font-size: 1.25em; }
+.typora-wysiwyg-prosemirror h4 { font-size: 1.08em; }
+.typora-wysiwyg-prosemirror h5 { font-size: 0.96em; color: var(--text-secondary); }
+.typora-wysiwyg-prosemirror h6 { font-size: 0.9em; color: var(--text-muted); }
+
+/* 段落与行内样式 */
+.typora-wysiwyg-prosemirror p {
+  margin: 0 0 1em;
+}
+
+.typora-wysiwyg-prosemirror a {
+  color: var(--accent-color);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+}
+
+.typora-wysiwyg-prosemirror a:hover {
+  border-bottom-color: var(--accent-color);
+}
+
+.typora-wysiwyg-prosemirror mark {
+  background-color: var(--mark-bg);
+  color: var(--mark-text);
+  padding: 0.08em 0.28em;
+  border-radius: 3px;
+}
+
+.typora-wysiwyg-prosemirror code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--code-inline-bg);
+  color: var(--code-text);
+  padding: 0.18em 0.42em;
+  border-radius: 4px;
+}
+
+.typora-wysiwyg-prosemirror hr {
+  border: none;
+  border-top: 2px solid var(--border-color);
+  margin: 2em 0;
+}
+
+/* 引用块 & GFM Alerts (> [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING] / [!CAUTION]) */
+.typora-wysiwyg-prosemirror blockquote {
+  margin: 1.1em 0;
+  padding: 0.4em 1.1em;
+  border-left: 4px solid var(--blockquote-border);
+  background: var(--blockquote-bg);
+  color: var(--blockquote-text);
+  border-radius: 0 4px 4px 0;
+}
+
+.typora-wysiwyg-prosemirror blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert] {
+  padding: 0.75em 1.15em;
+  color: var(--text-color);
+  border-radius: 6px;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert]::before {
+  display: block;
+  font-weight: 700;
+  font-size: 0.88em;
+  margin-bottom: 0.4em;
+  letter-spacing: 0.3px;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert="note"] {
+  border-left-color: #0969da;
+  background: rgba(9, 105, 218, 0.07);
+}
+.typora-wysiwyg-prosemirror blockquote[data-alert="note"]::before {
+  content: "ℹ 说明 (NOTE)";
+  color: #0969da;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert="tip"] {
+  border-left-color: #1a7f37;
+  background: rgba(26, 127, 55, 0.07);
+}
+.typora-wysiwyg-prosemirror blockquote[data-alert="tip"]::before {
+  content: "✦ 技巧 (TIP)";
+  color: #1a7f37;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert="important"] {
+  border-left-color: #8250df;
+  background: rgba(130, 80, 223, 0.08);
+}
+.typora-wysiwyg-prosemirror blockquote[data-alert="important"]::before {
+  content: "◈ 重要 (IMPORTANT)";
+  color: #8250df;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert="warning"] {
+  border-left-color: #bf8700;
+  background: rgba(191, 135, 0, 0.09);
+}
+.typora-wysiwyg-prosemirror blockquote[data-alert="warning"]::before {
+  content: "⚠ 注意 (WARNING)";
+  color: #bf8700;
+}
+
+.typora-wysiwyg-prosemirror blockquote[data-alert="caution"] {
+  border-left-color: #cf222e;
+  background: rgba(207, 34, 46, 0.08);
+}
+.typora-wysiwyg-prosemirror blockquote[data-alert="caution"]::before {
+  content: "⛔ 警告 (CAUTION)";
+  color: #cf222e;
+}
+
+/* 列表与交互式任务列表 */
+.typora-wysiwyg-prosemirror ul,
+.typora-wysiwyg-prosemirror ol {
+  padding-left: 1.65em;
+  margin: 0.5em 0 1em;
+}
+
+.typora-wysiwyg-prosemirror li {
+  margin: 0.25em 0;
+}
+
+.typora-wysiwyg-prosemirror li > p {
+  margin-bottom: 0.25em;
+}
+
+.typora-wysiwyg-prosemirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.3em;
+}
+
+.typora-wysiwyg-prosemirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
+}
+
+.typora-wysiwyg-prosemirror ul[data-type="taskList"] li > label {
+  margin-top: 0.22em;
+  user-select: none;
+}
+
+.typora-wysiwyg-prosemirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent-color);
+  cursor: pointer;
+}
+
+.typora-wysiwyg-prosemirror ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.typora-wysiwyg-prosemirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* 表格排版 */
+.typora-wysiwyg-prosemirror table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.95em;
+}
+
+.typora-wysiwyg-prosemirror th,
+.typora-wysiwyg-prosemirror td {
+  border: 1px solid var(--table-border);
+  padding: 8px 13px;
+  vertical-align: top;
+}
+
+.typora-wysiwyg-prosemirror th {
+  background: var(--table-header-bg);
+  font-weight: 600;
+}
+
+.typora-wysiwyg-prosemirror tr:nth-child(even) td {
+  background: var(--table-stripe);
+}
+
+.typora-wysiwyg-prosemirror th p,
+.typora-wysiwyg-prosemirror td p {
+  margin: 0;
+}
+
+/* ==================== 代码块、语言下拉与语法高亮 ==================== */
+.typora-codeblock-wrapper {
+  position: relative;
+  margin: 1.15em 0;
+  border-radius: 7px;
+  background: var(--code-bg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.typora-codeblock-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 5px 10px 0;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+
+.typora-codeblock-wrapper:hover .typora-codeblock-toolbar,
+.typora-codeblock-wrapper:focus-within .typora-codeblock-toolbar {
+  opacity: 1;
+}
+
+.typora-code-lang-select,
+.typora-code-btn {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-color);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-family: var(--font-body);
+  cursor: pointer;
+  outline: none;
+}
+
+.typora-code-btn:hover,
+.typora-code-lang-select:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.typora-codeblock-wrapper pre {
+  margin: 0;
+  padding: 8px 16px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  line-height: 1.6;
+  color: var(--code-text);
+}
+
+.typora-codeblock-wrapper pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Highlight.js 自适应明暗主题语法着色 */
+.hljs-comment,
+.hljs-quote { color: #6a737d; font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal { color: #cf222e; font-weight: 500; }
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp { color: #0a3069; }
+.hljs-title,
+.hljs-section,
+.hljs-built_in,
+.hljs-function { color: #8250df; }
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr { color: #0550ae; }
+.hljs-type,
+.hljs-class .hljs-title { color: #953800; }
+
+html[data-theme="night"] .hljs-comment,
+html[data-theme="onedark"] .hljs-comment { color: #7f848e; }
+html[data-theme="night"] .hljs-keyword,
+html[data-theme="onedark"] .hljs-keyword { color: #c678dd; }
+html[data-theme="night"] .hljs-string,
+html[data-theme="onedark"] .hljs-string { color: #98c379; }
+html[data-theme="night"] .hljs-title,
+html[data-theme="onedark"] .hljs-title,
+html[data-theme="night"] .hljs-built_in,
+html[data-theme="onedark"] .hljs-built_in { color: #61afef; }
+html[data-theme="night"] .hljs-number,
+html[data-theme="onedark"] .hljs-number,
+html[data-theme="night"] .hljs-attr,
+html[data-theme="onedark"] .hljs-attr { color: #d19a66; }
+html[data-theme="night"] .hljs-type,
+html[data-theme="onedark"] .hljs-type { color: #e5c07b; }
+
+/* Mermaid 图表预览容器 */
+.typora-codeblock-wrapper.is-mermaid {
+  background: var(--bg-color);
+}
+
+.typora-mermaid-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px 20px;
+  overflow-x: auto;
+}
+
+.typora-mermaid-preview svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-empty,
+.mermaid-error {
+  padding: 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.mermaid-error {
+  color: #cf222e;
+}
+
+/* ==================== 数学公式 (KaTeX) ==================== */
+.typora-math-block {
+  margin: 1.1em 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.typora-math-block:hover {
+  border-color: var(--border-color);
+  background: var(--active-line-bg);
+}
+
+.typora-math-block.is-editing {
+  border-color: var(--accent-color);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.typora-math-editor {
+  border-bottom: 1px dashed var(--border-color);
+  padding: 8px 12px;
+}
+
+.typora-math-editor-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.typora-math-textarea {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.typora-math-preview {
+  padding: 12px 16px;
+  overflow-x: auto;
+  text-align: center;
+  cursor: pointer;
+}
+
+.typora-math-placeholder {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.typora-math-inline {
+  display: inline-block;
+  padding: 0 3px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.typora-math-inline:hover {
+  background: var(--accent-soft);
+}
+
+/* ==================== YAML Front Matter 与 [TOC] 目录块 ==================== */
+.typora-frontmatter-block {
+  margin-bottom: 1.6em;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  border: 1px dashed var(--border-color);
+}
+
+.typora-frontmatter-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+}
+
+.typora-frontmatter-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+}
+
+.typora-toc-block {
+  margin: 1.2em 0;
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent-color);
+}
+
+.typora-toc-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.typora-toc-list {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin: 0 !important;
+}
+
+.typora-toc-item {
+  margin: 4px 0 !important;
+  font-size: 13.5px;
+}
+
+/* ==================== 图片渲染与专注模式 (Focus Mode) ==================== */
+.typora-image-figure {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.4em 0;
+}
+
+.typora-image-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  cursor: zoom-in;
+}
+
+/* Typora 专注模式 (F8)：非当前段落自动淡化 */
+.wysiwyg-mount.typora-focus-mode .typora-wysiwyg-prosemirror > * {
+  opacity: 0.24;
+  transition: opacity 0.18s ease;
+}
+
+.wysiwyg-mount.typora-focus-mode .typora-wysiwyg-prosemirror > *.is-focus-active {
+  opacity: 1;
+}
+
+/* CSS Custom Highlight API 页内查找高亮 */
+::highlight(typora-find) {
+  background-color: rgba(255, 213, 0, 0.42);
+  color: inherit;
+}
+
+::highlight(typora-find-active) {
+  background-color: #ff9632;
+  color: #000000;
+}
