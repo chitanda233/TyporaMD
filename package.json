@@ -73,7 +73,15 @@
           "md",
           "markdown",
           "mdown",
-          "mkd"
+          "mkdn",
+          "mkd",
+          "mdwn",
+          "mdtxt",
+          "mdtext",
+          "mmd",
+          "mdx",
+          "rmd",
+          "qmd"
         ],
         "name": "Markdown Document",
         "role": "Editor"

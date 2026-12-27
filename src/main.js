@@ -4,6 +4,8 @@ import { initMermaidTheme } from './editor/extensions.js';
 import { buildExportHtmlDocument } from './export/exporter.js';
 
 const api = window.typoraAPI;
+const MD_FAMILY_RE = /\.(md|markdown|mdown|mkdn|mkd|mdwn|mdtxt|mdtext|mmd|mdx|rmd|qmd)$/i;
+const MD_DROP_RE = /\.(md|markdown|mdown|mkdn|mkd|mdwn|mdtxt|mdtext|mmd|mdx|rmd|qmd|txt)$/i;
 
 const THEMES = [
   { id: 'github', label: 'GitHub（经典清爽技术风）', isDark: false },
@@ -476,7 +478,7 @@ function renderFilesPanel() {
       header.className = 'file-card-header';
       const title = document.createElement('div');
       title.className = 'file-card-title';
-      title.textContent = file.name.replace(/\.(md|markdown)$/i, '');
+      title.textContent = file.name.replace(MD_FAMILY_RE, '');
       const date = document.createElement('div');
       date.className = 'file-card-date';
       date.textContent = formatShortDate(file.mtimeMs);
@@ -937,7 +939,7 @@ async function handlePasteImageFile(file) {
 async function handleOpenLink(href) {
   if (/^https?:\/\//i.test(href)) {
     api.openExternal(href);
-  } else if (/\.(md|markdown)$/i.test(href) && state.baseDir) {
+  } else if (MD_FAMILY_RE.test(href) && state.baseDir) {
     const sep = state.baseDir.includes('\\') ? '\\' : '/';
     const target = `${state.baseDir}${sep}${href.replace(/^\.[\\/]/, '')}`;
     openFile(target);
@@ -1100,6 +1102,7 @@ function getMenuDefinitions() {
         }
       },
       { label: '快捷键速查表', action: () => openShortcutsModal() },
+      { label: '管理默认文件关联 (Windows 设置)...', action: () => api.openDefaultAppsSettings() },
       { sep: true },
       { label: '关于 TyporaMD', action: () => openAboutModal() }
     ]
@@ -1589,6 +1592,10 @@ function openPreferencesModal() {
       <span>默认启用只读阅读锁定（防误触修改）</span>
       <input type="checkbox" id="pref-readonly" ${state.config.readOnly ? 'checked' : ''} />
     </div>
+    <div class="modal-check-row">
+      <span>文件格式关联（.md / .markdown / .mdx / .rmd 等 12 种格式）</span>
+      <button class="btn-secondary" id="pref-assoc-btn">打开系统默认应用设置</button>
+    </div>
     <div class="modal-actions">
       <button class="btn-primary" id="modal-ok">完成</button>
     </div>
@@ -1602,6 +1609,7 @@ function openPreferencesModal() {
         sourceEditor.setLineNumbers(e.target.checked);
       };
       card.querySelector('#pref-readonly').onchange = (e) => setReadOnlyMode(e.target.checked);
+      card.querySelector('#pref-assoc-btn').onclick = () => api.openDefaultAppsSettings();
       card.querySelector('#modal-ok').onclick = closeModal;
     }
   );
@@ -2030,7 +2038,7 @@ function bindGlobalUIEvents() {
     }
     const localPath = api.getPathForFile(first);
     if (!localPath) return;
-    if (/\.(md|markdown|mdown|mkd|txt)$/i.test(localPath)) {
+    if (MD_DROP_RE.test(localPath)) {
       await openFile(localPath);
     } else {
       await openFolder(localPath, true);

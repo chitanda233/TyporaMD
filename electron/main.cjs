@@ -27,7 +27,37 @@ protocol.registerSchemesAsPrivileged([
   }
 ]);
 
-const MD_EXTENSIONS = new Set(['.md', '.markdown', '.mdown', '.mkd', '.txt']);
+const MD_EXTENSIONS = new Set([
+  '.md',
+  '.markdown',
+  '.mdown',
+  '.mkdn',
+  '.mkd',
+  '.mdwn',
+  '.mdtxt',
+  '.mdtext',
+  '.mmd',
+  '.mdx',
+  '.rmd',
+  '.qmd',
+  '.txt'
+]);
+const MD_DIALOG_EXTS = [
+  'md',
+  'markdown',
+  'mdown',
+  'mkdn',
+  'mkd',
+  'mdwn',
+  'mdtxt',
+  'mdtext',
+  'mmd',
+  'mdx',
+  'rmd',
+  'qmd',
+  'txt'
+];
+const MD_STRIP_RE = /\.(md|markdown|mdown|mkdn|mkd|mdwn|mdtxt|mdtext|mmd|mdx|rmd|qmd|txt)$/i;
 const IGNORED_DIRS = new Set([
   'node_modules',
   '.git',
@@ -506,7 +536,7 @@ function registerIpcHandlers() {
       title: '打开 Markdown 文档',
       properties: ['openFile'],
       filters: [
-        { name: 'Markdown 文档', extensions: ['md', 'markdown', 'mdown', 'mkd', 'txt'] },
+        { name: 'Markdown 及同系文档', extensions: MD_DIALOG_EXTS },
         { name: '所有文件', extensions: ['*'] }
       ]
     });
@@ -590,7 +620,8 @@ function registerIpcHandlers() {
       title: '另存为',
       defaultPath: defaultName || '未命名.md',
       filters: [
-        { name: 'Markdown 文档 (*.md)', extensions: ['md'] },
+        { name: 'Markdown 文档 (*.md)', extensions: ['md', 'markdown', 'mdown', 'mkdn', 'mkd', 'mmd'] },
+        { name: '扩展 Markdown (*.mdx; *.rmd; *.qmd)', extensions: ['mdx', 'rmd', 'qmd'] },
         { name: '纯文本 (*.txt)', extensions: ['txt'] }
       ]
     });
@@ -743,11 +774,15 @@ function registerIpcHandlers() {
     }
   });
 
+  ipcMain.handle('shell:open-default-apps-settings', () => {
+    shell.openExternal('ms-settings:defaultapps?registeredAppUser=TyporaMD');
+  });
+
   // 导出高清 PDF（使用隐藏打印窗口完整渲染多页矢量 PDF，不含 UI 顶栏/侧栏）
   ipcMain.handle('export:pdf', async (_e, { defaultName, htmlDocument }) => {
     const res = await dialog.showSaveDialog(mainWindow, {
       title: '导出为 PDF',
-      defaultPath: (defaultName || '文档').replace(/\.(md|markdown|txt)$/i, '') + '.pdf',
+      defaultPath: (defaultName || '文档').replace(MD_STRIP_RE, '') + '.pdf',
       filters: [{ name: 'PDF 文档 (*.pdf)', extensions: ['pdf'] }]
     });
     if (res.canceled || !res.filePath) return null;
@@ -788,7 +823,7 @@ function registerIpcHandlers() {
   ipcMain.handle('export:html', async (_e, { defaultName, htmlDocument }) => {
     const res = await dialog.showSaveDialog(mainWindow, {
       title: '导出为 HTML',
-      defaultPath: (defaultName || '文档').replace(/\.(md|markdown|txt)$/i, '') + '.html',
+      defaultPath: (defaultName || '文档').replace(MD_STRIP_RE, '') + '.html',
       filters: [{ name: 'HTML 网页 (*.html)', extensions: ['html'] }]
     });
     if (res.canceled || !res.filePath) return null;

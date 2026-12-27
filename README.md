@@ -31,6 +31,6 @@ npm start
 # 打包 Windows 免安装独立可执行程序 (输出至 dist/win-unpacked/TyporaMD.exe)
 npm run pack:dir
 
-# 将 .md / .markdown / .mdown / .mkd 关联至 TyporaMD
+# 将全部 12 种 Markdown 及类似格式 (.md/.markdown/.mdown/.mkdn/.mkd/.mdwn/.mdtxt/.mdtext/.mmd/.mdx/.rmd/.qmd) 关联至 TyporaMD
 pwsh -ExecutionPolicy Bypass -File ./scripts/register-file-assoc.ps1
 ```

@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld('typoraAPI', {
   // 系统与导出
   showInFolder: (targetPath) => ipcRenderer.invoke('shell:show-in-folder', targetPath),
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
+  openDefaultAppsSettings: () => ipcRenderer.invoke('shell:open-default-apps-settings'),
   exportPDF: (defaultName, htmlDocument) =>
     ipcRenderer.invoke('export:pdf', { defaultName, htmlDocument }),
   exportHTML: (defaultName, htmlDocument) =>

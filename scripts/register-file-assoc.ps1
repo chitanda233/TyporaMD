@@ -125,9 +125,23 @@ $bw.Close()
 $fs.Close()
 
 # 2. 注册 Windows 当前用户 ProgID、Applications 与 RegisteredApplications
+# 覆盖原版 Typora 全部 9 种标准 Markdown 后缀 + 3 种主流扩展 Markdown 格式 (.mdx / .rmd / .qmd)
 $ProgId = "TyporaMD.Markdown"
 $OpenCmd = "`"$ExePath`" `"%1`""
-$Extensions = @(".md", ".markdown", ".mdown", ".mkd")
+$Extensions = @(
+    ".md",
+    ".markdown",
+    ".mdown",
+    ".mkdn",
+    ".mkd",
+    ".mdwn",
+    ".mdtxt",
+    ".mdtext",
+    ".mmd",
+    ".mdx",
+    ".rmd",
+    ".qmd"
+)
 
 function Set-RegDefault([string]$RegPath, [string]$Value) {
     if (-not (Test-Path $RegPath)) {
