@@ -2,6 +2,7 @@ import { WysiwygController, computeTextMetrics } from './editor/wysiwyg.js';
 import { SourceEditorController } from './editor/sourceEditor.js';
 import { initMermaidTheme } from './editor/extensions.js';
 import { buildExportHtmlDocument } from './export/exporter.js';
+import { buildDocxBuffer } from './export/docxExporter.js';
 
 const api = window.typoraAPI;
 const MD_FAMILY_RE = /\.(md|markdown|mdown|mkdn|mkd|mdwn|mdtxt|mdtext|mmd|mdx|rmd|qmd)$/i;
@@ -989,6 +990,7 @@ function getMenuDefinitions() {
       { sep: true },
       { group: '导出文档' },
       { label: '导出为 PDF...', action: () => handleExport('pdf') },
+      { label: '导出为 Word (.docx)...', shortcut: 'Ctrl+Alt+W', action: () => handleExport('docx') },
       { label: '导出为 HTML (带主题样式)...', action: () => handleExport('html-styled') },
       { label: '导出为 HTML (纯净无样式)...', action: () => handleExport('html-plain') },
       ...(recentFileItems.length ? [{ sep: true }, ...recentFileItems] : []),
@@ -1270,6 +1272,18 @@ async function handleExport(mode) {
       });
       const out = await api.exportPDF(state.fileName, htmlDoc);
       if (out) showToast('PDF 导出成功');
+    } else if (mode === 'docx') {
+      const savePath = await api.selectExportDocxPath(state.fileName);
+      if (!savePath) return;
+      showToast('正在生成 Word (.docx) 文档...');
+      const bytes = await buildDocxBuffer({
+        pmDoc: wysiwyg.editor.state.doc,
+        baseDir: state.baseDir,
+        theme: state.config.theme,
+        fontSize: state.config.fontSize
+      });
+      const out = await api.writeDocxFile(savePath, bytes, true);
+      if (out) showToast('Word (.docx) 导出成功');
     } else {
       const styled = mode === 'html-styled';
       const htmlDoc = buildExportHtmlDocument({
@@ -1632,6 +1646,7 @@ function openShortcutsModal() {
       <div class="stats-label">插入表格 / 超链接</div><div class="stats-val">Ctrl + T / Ctrl + K</div>
       <div class="stats-label">插入代码块 / 公式块</div><div class="stats-val">Ctrl+Shift+K / M</div>
       <div class="stats-label">加粗 / 斜体 / 下划线</div><div class="stats-val">Ctrl + B / I / U</div>
+      <div class="stats-label">导出为 Word (.docx)</div><div class="stats-val">Ctrl + Alt + W</div>
     </div>
     <div class="modal-actions">
       <button class="btn-primary" id="modal-ok">知道了</button>
@@ -1933,6 +1948,7 @@ function bindGlobalUIEvents() {
     showContextMenuAt(e.clientX, e.clientY, [
       { label: '复制为 Markdown', action: () => copyAsMarkdown() },
       { label: '复制为 HTML', action: () => copyAsHtml() },
+      { label: '导出为 Word (.docx)...', shortcut: 'Ctrl+Alt+W', action: () => handleExport('docx') },
       { sep: true },
       { label: '插入表格...', disabled: ro, action: () => openInsertTableModal() },
       { label: '插入代码块', disabled: ro, action: () => ed.chain().focus().toggleCodeBlock().run() },
@@ -2090,6 +2106,12 @@ function bindKeyboardShortcuts() {
       return;
     }
 
+    if (e.altKey && !shift && key === 'w') {
+      e.preventDefault();
+      handleExport('docx');
+      return;
+    }
+
     if (!shift && key === 's') {
       e.preventDefault();
       saveCurrentFile();
@@ -2209,5 +2231,18 @@ function escapeHtmlText(str = '') {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+window.__typoraExportDocxToPath = async (targetPath) => {
+  if (state.isSourceMode) {
+    wysiwyg.loadMarkdown(sourceEditor.getValue());
+  }
+  const bytes = await buildDocxBuffer({
+    pmDoc: wysiwyg.editor.state.doc,
+    baseDir: state.baseDir,
+    theme: state.config.theme,
+    fontSize: state.config.fontSize
+  });
+  return await api.writeDocxFile(targetPath, bytes, false);
+};
 
 bootstrap();

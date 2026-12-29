@@ -290,6 +290,14 @@ function createWindow() {
               document.getElementById('btn-toggle-source').click();
               const backToWysiwyg = !document.getElementById('wysiwyg-scroll').classList.contains('hidden');
 
+              let exportedDocx = null;
+              const docxTarget = ${JSON.stringify(
+                (process.argv.find((a) => a.startsWith('--docx-out=')) || '').slice(11)
+              )};
+              if (docxTarget && typeof window.__typoraExportDocxToPath === 'function') {
+                exportedDocx = await window.__typoraExportDocxToPath(docxTarget);
+              }
+
               return {
                 title,
                 h1,
@@ -301,7 +309,8 @@ function createWindow() {
                 wordText,
                 inSource,
                 cmLines,
-                backToWysiwyg
+                backToWysiwyg,
+                exportedDocx
               };
             })()
           `);
@@ -830,6 +839,28 @@ function registerIpcHandlers() {
     await fsp.writeFile(res.filePath, htmlDocument, 'utf-8');
     shell.showItemInFolder(res.filePath);
     return res.filePath;
+  });
+
+  // 导出标准 Microsoft Word (.docx)
+  ipcMain.handle('export:select-docx-path', async (_e, defaultName) => {
+    const res = await dialog.showSaveDialog(mainWindow, {
+      title: '导出为 Word (.docx)',
+      defaultPath: (defaultName || '文档').replace(MD_STRIP_RE, '') + '.docx',
+      filters: [{ name: 'Word 文档 (*.docx)', extensions: ['docx'] }]
+    });
+    if (res.canceled || !res.filePath) return null;
+    return res.filePath;
+  });
+
+  ipcMain.handle('export:write-docx', async (_e, { targetPath, bytes, reveal = true }) => {
+    if (!targetPath || !bytes) return null;
+    const resolved = path.resolve(targetPath);
+    await fsp.mkdir(path.dirname(resolved), { recursive: true });
+    await fsp.writeFile(resolved, Buffer.from(bytes));
+    if (reveal) {
+      shell.showItemInFolder(resolved);
+    }
+    return resolved;
   });
 }
 

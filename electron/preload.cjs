@@ -54,6 +54,10 @@ contextBridge.exposeInMainWorld('typoraAPI', {
     ipcRenderer.invoke('export:pdf', { defaultName, htmlDocument }),
   exportHTML: (defaultName, htmlDocument) =>
     ipcRenderer.invoke('export:html', { defaultName, htmlDocument }),
+  selectExportDocxPath: (defaultName) =>
+    ipcRenderer.invoke('export:select-docx-path', defaultName),
+  writeDocxFile: (targetPath, bytes, reveal = true) =>
+    ipcRenderer.invoke('export:write-docx', { targetPath, bytes, reveal }),
 
   // 事件订阅
   onMaximizedChanged: (cb) => ipcRenderer.on('window:maximized-changed', (_e, val) => cb(val)),
